@@ -2,7 +2,7 @@
 
 Missi Game: upload a chapter and explore a first-person survival world where verified answers earn supplies. Community development project, **not a finished public service**.
 
-[Team and roles](TEAM.md) · [How to contribute](CONTRIBUTING.md) · [Contributor activity](https://github.com/Bhakti-e/play-chapters/graphs/contributors) · [Dataset research](docs/DATASETS.md)
+[Team and roles](TEAM.md) · [How to contribute](CONTRIBUTING.md) · [Contributor activity](https://github.com/Bhakti-e/play-chapters/graphs/contributors) · [Dataset research](docs/DATASETS.md) · [Measured experiments](docs/EXPERIMENTS.md)
 
 ## Start locally
 
@@ -41,6 +41,8 @@ To embed in AVIGHNA, build and copy the contents of dist into `games/missi-game/
 The previous local integration check on a short English photosynthesis PDF generated two questions, accepted a correct answer, rejected a wrong answer and prevented a duplicate reward. Generation took about 127 seconds on CPU. That is not a general accuracy benchmark.
 
 The microphone itself, Hindi/Kannada grading, scanned PDFs, math correctness and public hosting are not fully verified. Local Ollama mode currently supports text PDFs only (10,000 characters maximum); image/scanned-PDF OCR is unfinished. Spoken answers use browser speech recognition, not a custom speech model. No 100% accuracy claim.
+
+Run `npm run build:standalone` for a single-file world preview (study AI still needs HTTP).
 
 Run `npm test`, `npm run build`, and `python -m unittest discover -s training -p 'test_*.py'`. CI checks tests/build on pushes and pull requests.
 
