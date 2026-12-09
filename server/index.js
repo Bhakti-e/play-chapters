@@ -22,10 +22,10 @@ app.post('/api/study',upload.single('document'),async(req,res,next)=>{try{
  generating++;let pages=[];try{
  const buf=req.file.buffer;
  if(buf.subarray(0,5).toString()==='%PDF-'){
- const pdf=await getDocument({data:new Uint8Array(buf),isEvalSupported:false,useSystemFonts:true}).promise;
+ const loadingTask=getDocument({data:new Uint8Array(buf),isEvalSupported:false,useSystemFonts:true});const pdf=await loadingTask.promise;
  try{if(pdf.numPages>80)throw Object.assign(new Error('Please upload a chapter of up to 80 pages for this development build.'),{status:400});
  for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i);const t=await p.getTextContent();pages.push({page:i,text:t.items.map(x=>x.str||'').join(' ')});}
- }finally{await pdf.destroy();}
+ }finally{await loadingTask.destroy();}
  if(pages.some(p=>p.text.trim().length<30))throw Object.assign(new Error('This PDF has scanned or unreadable pages. Scanned-PDF OCR is not ready; upload clear page images instead. No pages have been silently skipped.'),{status:422});
  }else{
  const png=buf.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]));const jpeg=buf[0]===255&&buf[1]===216&&buf[2]===255;

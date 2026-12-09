@@ -11,16 +11,16 @@
     "build:standalone": "node scripts/build-standalone.mjs"
   },
   "dependencies": {
-    "three": "^0.180.0",
     "express": "^5.1.0",
     "multer": "^2.0.2",
-    "pdfjs-dist": "^5.4.296"
+    "pdfjs-dist": "^6.2.108",
+    "three": "^0.180.0"
   },
   "devDependencies": {
-    "vite": "^6.1.0",
-    "esbuild": "0.25.12"
+    "esbuild": "0.25.12",
+    "vite": "^6.1.0"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.13.0"
   }
 }

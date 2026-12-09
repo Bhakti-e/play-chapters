@@ -6,7 +6,7 @@ Missi Game: upload a chapter and explore a first-person survival world where ver
 
 ## Start locally
 
-Requires Node 22+, Ollama, and the `qwen2.5:7b` model.
+Requires Node 22.13+, Ollama, and the `qwen2.5:7b` model.
 
 ```sh
 npm ci
