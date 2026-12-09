@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {apiURL} from '../src/api-url.js';
+test('API URL supports local and separate HTTPS hosting',()=>{assert.equal(apiURL('health'),'/api/health');assert.equal(apiURL('study','https://study.example.com/'),'https://study.example.com/api/study');assert.equal(apiURL('health','http://127.0.0.1:8787'),'http://127.0.0.1:8787/api/health');});
+test('API URL rejects insecure remote URLs and credential-bearing URLs',()=>{for(const u of ['http://study.example.com','https://key:secret@study.example.com','https://study.example.com?token=secret','javascript:alert(1)'])assert.throws(()=>apiURL('study',u));});

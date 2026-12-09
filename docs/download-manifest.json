@@ -1,0 +1,58 @@
+[
+  {
+    "file": "squad-train.json",
+    "url": "https://rajpurkar.github.io/SQuAD-explorer/dataset/train-v2.0.json",
+    "license": "CC-BY-SA-4.0",
+    "bytes": 42123633,
+    "sha256": "68dcfbb971bd3e96d5b46c7177b16c1a4e7d4bdef19fb204502738552dede002"
+  },
+  {
+    "file": "squad-dev.json",
+    "url": "https://rajpurkar.github.io/SQuAD-explorer/dataset/dev-v2.0.json",
+    "license": "CC-BY-SA-4.0",
+    "bytes": 4370528,
+    "sha256": "80a5225e94905956a6446d296ca1093975c4d3b3260f1d6c8f68bc2ab77182d8"
+  },
+  {
+    "file": "paws-train.parquet",
+    "url": "https://huggingface.co/datasets/google-research-datasets/paws/resolve/main/labeled_final/train-00000-of-00001.parquet",
+    "license": "PAWS upstream license; see paws-LICENSE.txt",
+    "bytes": 8433884,
+    "sha256": "8dc9ad3e5f30ad9a86b290fe236d528ef23a5751fec9a35d99cbacf68ba277cf"
+  },
+  {
+    "file": "paws-validation.parquet",
+    "url": "https://huggingface.co/datasets/google-research-datasets/paws/resolve/main/labeled_final/validation-00000-of-00001.parquet",
+    "license": "PAWS upstream license; see paws-LICENSE.txt",
+    "bytes": 1230379,
+    "sha256": "7760d829453764ba342a6f562809a8ed21c2c3eec3fd9ffa544089f145d42f6d"
+  },
+  {
+    "file": "paws-test.parquet",
+    "url": "https://huggingface.co/datasets/google-research-datasets/paws/resolve/main/labeled_final/test-00000-of-00001.parquet",
+    "license": "PAWS upstream license; see paws-LICENSE.txt",
+    "bytes": 1235128,
+    "sha256": "ae342ff12bb84b84b95f468abf5db6cb7c7bd578271299fe9c99be75b8132f4d"
+  },
+  {
+    "file": "paws-LICENSE.txt",
+    "url": "https://raw.githubusercontent.com/google-research-datasets/paws/master/LICENSE",
+    "license": "Upstream license text",
+    "bytes": 320,
+    "sha256": "3f2d0f4e3fd88fa1bfeff353754da904c0060ec9d26c9266b8fda73ef98b8a25"
+  },
+  {
+    "file": "indicqa-hi.json",
+    "url": "https://huggingface.co/datasets/ai4bharat/IndicQA/resolve/main/data/indicqa.hi.json",
+    "license": "CC-BY-4.0",
+    "bytes": 2673518,
+    "sha256": "9c91d20e7c095956a097e8d2962c0e4bd7029006f2031e86fc4af16f7fef8cb5"
+  },
+  {
+    "file": "indicqa-kn.json",
+    "url": "https://huggingface.co/datasets/ai4bharat/IndicQA/resolve/main/data/indicqa.kn.json",
+    "license": "CC-BY-4.0",
+    "bytes": 1571913,
+    "sha256": "7041d848ac33981008454ba49d1ddc023112ad02955e0ab34135012f61cee33c"
+  }
+]

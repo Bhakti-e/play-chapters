@@ -1,0 +1,6 @@
+# Use a separate venv. Install the appropriate PyTorch build for your device first.
+transformers>=4.45,<5
+sentencepiece>=0.2,<1
+scikit-learn>=1.5,<2
+joblib>=1.4,<2
+pyarrow>=18,<24

@@ -1,0 +1,7 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+[build.environment]
+  NODE_VERSION = "22"
+# Frontend only. The study API and Ollama need a separately hosted backend.
+# Do not add localhost proxy rules: localhost would refer to Netlify itself.
