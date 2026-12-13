@@ -36,7 +36,8 @@ export function indexChapter(pages){
    queries.push(query||group[0].text.slice(0,150));
    groups.push(shortlist.map(p=>pool.push(p)-1));
   }
-  if(!rerank)return selected;
+  // A single candidate per section cannot be reranked. Avoid loading E5.
+  if(!rerank||n<=k)return selected;
   return rerank({queries,groups,texts:pool.map(p=>p.text)}).then(ids=>ids.map(i=>pool[i]));
  }
  function evidence(questions){

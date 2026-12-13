@@ -47,3 +47,7 @@ test('semantic reranker receives section-specific choices and returns original s
  const selected=await idx.select(async({groups})=>groups.map(g=>g.at(-1)));
  assert.deepEqual(selected.map(x=>x.page),[2,4,6,8,10,12]);
 });
+test('short chapters retain every passage without starting a model process',async()=>{
+ const pages=Array.from({length:6},(_,i)=>({page:i+1,text:'Chapter section '+i}));
+ assert.deepEqual(await indexChapter(pages).select(()=>assert.fail('nothing to rerank')),pages);
+});
