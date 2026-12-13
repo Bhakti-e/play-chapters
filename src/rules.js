@@ -5,8 +5,8 @@ export const rewardFor=d=>({ammo:d>=9?18:d>=7?12:6,weapon:d>=9?'Rifle':'Pistol'}
 export const remaining=(deadline,now=Date.now())=>Math.max(0,Math.ceil((deadline-now)/1000));
 export function sourceValid(q,pages){
  if(!q||!['en','hi','kn'].includes(q.language)||!Number.isInteger(q.difficulty)||q.difficulty<5||q.difficulty>10)return false;
- if(!['mcq','written','spoken'].includes(q.kind)||typeof q.prompt!=='string'||!q.prompt.trim()||q.prompt.length>1500||!q.expected||typeof q.excerpt!=='string'||q.excerpt.length<20)return false;
- const quote=normalise(q.excerpt);if(quote.length<20||!pages.some(p=>p.page===q.page&&normalise(p.text).includes(quote)))return false;
+ if(!['mcq','written','spoken'].includes(q.kind)||typeof q.prompt!=='string'||!q.prompt.trim()||q.prompt.length>1500||!q.expected||typeof q.excerpt!=='string')return false;
+ const quote=normalise(q.excerpt);if(!quote||!pages.some(p=>p.page===q.page&&(quote.length>=20?normalise(p.text).includes(quote):normalise(p.text)===quote)))return false;
  if(q.kind==='mcq'&&(!Array.isArray(q.options)||q.options.length!==4||q.options.some(x=>typeof x!=='string'||!x.trim())||new Set(q.options.map(normalise)).size!==4||!Number.isInteger(q.correctIndex)||q.correctIndex<0||q.correctIndex>3))return false;
  return true;
 }

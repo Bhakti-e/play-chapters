@@ -38,7 +38,7 @@ export async function wordPages(buf){
    parser.write(await xmlBody(buf)).close();
   }
   text=text.replace(/\s+/gu,' ').trim();
-  if(text.length<30||text.length>350000)throw new Error('Length');
+  if(!/[\p{L}\p{N}]/u.test(text)||text.length>350000)throw new Error('Length');
   return [{page:1,text,ocr:false,word:true}];
  }catch{throw Object.assign(new Error('Cannot read this Word file. Use an unlocked DOC or DOCX with body text, or export it as a PDF.'),{status:422});}
 }

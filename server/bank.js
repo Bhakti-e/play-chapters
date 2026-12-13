@@ -5,7 +5,7 @@ import {randomInt} from 'node:crypto';
 const schema=structuredClone(auditSchema);
 schema.properties.checks.items.properties.choice={type:'integer',minimum:-1,maximum:3};
 schema.properties.checks.items.required.push('choice');
-const prompt=GENERATE+' Start with TWO 4-option MCQs. For short chapters produce 2 or 3 questions total. Test cause, effect or application where the text permits. Avoid trivia and questions about page layout. Each MCQ must have exactly one correct option. Copy the correct option exactly into expected. Use a contiguous verbatim quote of 20 or more characters for excerpt. No option letters in option text.';
+const prompt=GENERATE+' Prefer 4-option MCQs. For one fact, make just one question if supported. Never pad the quiz. Test cause, effect or application where the text permits. Avoid trivia and questions about page layout. Each MCQ must have exactly one correct option. Copy the correct option exactly into expected. Use a contiguous verbatim quote of at least 20 characters for excerpt, or the entire passage verbatim if shorter. No option letters in option text.';
 export async function makeBank(index,passages,call=aiJSON){
  const raw=await call(prompt,JSON.stringify({pages:passages}),bankSchema,'question_bank');
  const valid=candidates(raw,passages).filter(q=>q.kind!=='mcq'||normalise(q.expected)===normalise(q.options[q.correctIndex])).slice(0,6);

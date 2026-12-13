@@ -25,7 +25,7 @@ app.post('/api/study',upload.single('document'),async(req,res,next)=>{try{
  pages=await readChapter(req.file.buffer);
  const index=indexChapter(pages),passages=await index.select(process.env.RETRIEVER==='e5'?rerank:null);
  const safe=(await makeBank(index,passages)).map(q=>({...freshQuestion(q),id:randomUUID()}));
- if(!safe.length)throw Object.assign(new Error('The independent question check did not pass. No unsupported challenges will be shown.'),{status:422});
+ if(!safe.length)throw Object.assign(new Error('Upload succeeded, but no question could be verified from the text. Try adding a few related facts or a clearer page.'),{status:422});
  const session=store.create(safe);res.json({session,word:Boolean(pages[0].word),count:safe.length,pages:pages.length,ocrPages:pages.filter(p=>p.ocr).length,languages:[...new Set(safe.map(q=>q.language))]});
  }finally{generating--;}
  }catch(e){next(e);}});
