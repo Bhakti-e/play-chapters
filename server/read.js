@@ -9,6 +9,7 @@ const require=createRequire(import.meta.url);
 const fail=message=>Object.assign(new Error(message),{status:422});
 const readable=text=>(text.match(/[\p{L}\p{N}]/gu)||[]).length>=24;
 export async function readChapter(buf){
+ if(buf[0]===80&&buf[1]===75||buf.subarray(0,8).toString('hex')==='d0cf11e0a1b11ae1')return (await import('./word.js')).wordPages(buf);
  const pages=[];let worker,folder,task,scans=0;
  async function scan(image,page){
   if(++scans>12)throw fail('Split the chapter into files with at most 12 scanned pages each.');
@@ -45,7 +46,7 @@ export async function readChapter(buf){
     p.cleanup();
    }
   }else if(buf.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))||buf.subarray(0,3).equals(Buffer.from([255,216,255])))await scan(buf,1);
-  else throw fail('Choose a PDF, PNG or JPEG.');
+  else throw fail('Choose a PDF, PNG, JPEG, DOC or DOCX.');
   if(!pages.length||pages.reduce((n,p)=>n+p.text.length,0)>350000)throw fail('Use a shorter chapter with readable text.');
   return pages;
  }finally{

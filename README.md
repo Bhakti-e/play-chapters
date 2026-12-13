@@ -13,7 +13,7 @@ Install Node 22.13+ and Ollama. Run `npm ci`, `ollama pull qwen2.5:7b`, then `np
 ## Current behavior
 
 - Procedural 3D first-person world, shelters, river, snow, zombies, desktop and mobile control code.
-- Native and scanned PDFs, PNG/JPEG OCR, per-upload BM25 retrieval, optional E5 reranking and a second review of cited passages.
+- Native and scanned PDFs, PNG/JPEG OCR, Word body text (.doc and .docx), per-upload BM25 retrieval, optional E5 reranking and a second review of cited passages.
 - MCQ grading and reviewed typed/spoken transcripts; server-controlled timers and duplicate-reward prevention.
 - Correct answers grant supplies. Wrong answers grant none. Uncertain grading permits retry.
 - New: visible elapsed time during question preparation; full enemy/location/input reset on a new expedition.
@@ -29,7 +29,7 @@ To embed in AVIGHNA, build and copy the contents of dist into `games/missi-game/
 
 ## Verification and limits
 
-The previous local integration check on a short English photosynthesis PDF generated two questions, accepted a correct answer, rejected a wrong answer and prevented a duplicate reward. Generation took about 127 seconds on CPU. That is not a general accuracy benchmark.
+Local smoke test: matching English photosynthesis PDF, DOCX and PNG files produced MCQs. Correct PDF and PNG choices earned supplies, a wrong DOCX choice earned nothing, and repeated submissions were rejected. Legacy DOC was not in this test. Question quality and latency vary. After preparation, select Enter Expedition and press E at the first note.
 
 The microphone itself, Hindi/Kannada grading, scanned PDFs, math correctness and public hosting are not fully verified. OCR supports printed pages; recognition errors are possible, and only a selection of passages is used. Spoken answers use browser speech recognition, not a custom speech model. No 100% accuracy claim.
 

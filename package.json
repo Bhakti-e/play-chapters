@@ -20,8 +20,11 @@
     "express": "^5.1.0",
     "multer": "^2.0.2",
     "pdfjs-dist": "^6.2.108",
+    "saxes": "^6.0.0",
     "tesseract.js": "^6.0.1",
-    "three": "^0.180.0"
+    "three": "^0.180.0",
+    "word-extractor": "^1.0.4",
+    "yauzl": "^3.4.0"
   },
   "devDependencies": {
     "esbuild": "0.25.12",

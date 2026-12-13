@@ -26,6 +26,10 @@ export class SurvivalWorld{
  this.note(g,x-2,1.45,z-.9,id);}
  build(){
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(720,720),material('#507c3c'));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;this.scene.add(ground);
+ // At spawn the first challenge is within inspection range, facing the player.
+ this.box(this.scene,0,.83,5.5,.13,1.6,.12,'#674630');
+ this.box(this.scene,0,1.55,5.5,.86,.86,.09,'#513b2a');
+ this.note(this.scene,0,1.55,5.58,'trailhead');
  const road=this.box(this.scene,0,.045,-120,8,.04,420,'#6a685a');
  for(let i=0;i<36;i++)this.box(this.scene,0,.075,40-i*10,.15,.01,3.5,'#aaa484');
  const river=this.box(this.scene,0,-.09,-143,700,.12,18,'#466e76');river.material= new THREE.MeshStandardMaterial({color:'#466e76',roughness:.25,metalness:.25});

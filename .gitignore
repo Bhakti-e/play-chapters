@@ -9,6 +9,8 @@ training/runs/
 __pycache__/
 .venv/
 *.pdf
+*.doc
+*.docx
 *.zip
 *.wav
 *.mp3

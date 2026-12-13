@@ -1,7 +1,8 @@
 import {rerank} from './semantic.js';
-import {candidates,verifyQuestions,gradeAnswer} from './verification.js';
+import {makeBank,freshQuestion} from './bank.js';
+import {gradeAnswer} from './verification.js';
 import express from 'express';import multer from 'multer';import {randomUUID} from 'node:crypto';import {readChapter} from './read.js';import {indexChapter} from './retrieve.js';
-import {sourceValid,scriptMatches} from '../src/rules.js';import {SessionStore} from './sessions.js';import {aiJSON,configured,object,bankSchema,auditSchema,gradeSchema,GENERATE} from './ai.js';
+import {scriptMatches} from '../src/rules.js';import {SessionStore} from './sessions.js';import {configured} from './ai.js';
 const app=express(),store=new SessionStore(),upload=multer({storage:multer.memoryStorage(),limits:{fileSize:12*1024*1024,files:1}});let generating=0;
 app.disable('x-powered-by');app.use(express.json({limit:'32kb'}));
 const allowedOrigins=new Set((process.env.ALLOWED_ORIGINS||'').split(',').map(s=>s.trim()).filter(Boolean));
@@ -19,16 +20,13 @@ app.get('/api/health',(req,res)=>res.json({ok:true,aiConfigured:configured(),ret
 app.post('/api/study',upload.single('document'),async(req,res,next)=>{try{
  if(!configured())return res.status(503).json({error:'The study AI is not connected yet. No generic questions will be substituted.'});
  if(req.body.consent!=='yes')return res.status(400).json({error:'Confirm document processing before uploading.'});
- if(!req.file)return res.status(400).json({error:'Please upload a PDF or PNG/JPEG image.'});if(generating>=2)return res.status(429).json({error:'Document processing is busy. Please try again shortly.'});
+ if(!req.file)return res.status(400).json({error:'Choose a PDF, image or Word document.'});if(generating>=2)return res.status(429).json({error:'Document processing is busy. Please try again shortly.'});
  generating++;let pages=[];try{
  pages=await readChapter(req.file.buffer);
  const index=indexChapter(pages),passages=await index.select(process.env.RETRIEVER==='e5'?rerank:null);
- const bank=await aiJSON(GENERATE,JSON.stringify({pages:passages}),bankSchema,'question_bank');
- const valid=candidates(bank,passages).slice(0,6);
- if(!valid.length)throw Object.assign(new Error('No source-supported questions passed validation.'),{status:422});
- const safe=(await verifyQuestions(valid,index.evidence(valid))).map(q=>({...q,id:randomUUID()}));
+ const safe=(await makeBank(index,passages)).map(q=>({...freshQuestion(q),id:randomUUID()}));
  if(!safe.length)throw Object.assign(new Error('The independent question check did not pass. No unsupported challenges will be shown.'),{status:422});
- const session=store.create(safe);res.json({session,count:safe.length,pages:pages.length,ocrPages:pages.filter(p=>p.ocr).length,languages:[...new Set(safe.map(q=>q.language))]});
+ const session=store.create(safe);res.json({session,word:Boolean(pages[0].word),count:safe.length,pages:pages.length,ocrPages:pages.filter(p=>p.ocr).length,languages:[...new Set(safe.map(q=>q.language))]});
  }finally{generating--;}
  }catch(e){next(e);}});
 app.post('/api/challenge',(req,res,next)=>{try{res.json(store.next(req.body.session)||{complete:true});}catch(e){next(e);}});
