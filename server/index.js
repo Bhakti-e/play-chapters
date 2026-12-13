@@ -1,5 +1,5 @@
 import {rerank} from './semantic.js';
-import {prepareBank,freshQuestion} from './bank.js';
+import {chapterLanguage,prepareBank,freshQuestion} from './bank.js';
 import {gradeAnswer} from './verification.js';
 import express from 'express';import multer from 'multer';import {randomUUID} from 'node:crypto';import {readChapter} from './read.js';import {indexChapter} from './retrieve.js';
 import {scriptMatches} from '../src/rules.js';import {SessionStore} from './sessions.js';import {configured} from './ai.js';
@@ -50,7 +50,7 @@ async function prepare(buffer,report){
   report('Finding relevant passages');
   const index=indexChapter(pages);
   const passages=await index.select(process.env.RETRIEVER==='e5'?rerank:null);
-  const safe=(await prepareBank(index,passages,report)).map(q=>({...freshQuestion(q),id:randomUUID()}));
+  const safe=(await prepareBank(index,passages,report,undefined,chapterLanguage(pages))).map(q=>({...freshQuestion(q),id:randomUUID()}));
   if(!safe.length)throw Object.assign(new Error('Text extracted, but no question passed the source and answer checks. Try a clearer page with complete sentences.'),{status:422});
   return {session:store.create(safe),word:Boolean(pages[0].word),count:safe.length,pages:pages.length,ocrPages:pages.filter(p=>p.ocr).length,languages:[...new Set(safe.map(q=>q.language))]};
  }finally{generating--;}

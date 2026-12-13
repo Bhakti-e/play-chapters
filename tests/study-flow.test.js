@@ -51,3 +51,27 @@ test('focused retry uses real page evidence and still requires a blind match',as
   assert.equal(result.length,choice===1?1:0);
  }
 });
+
+test('document language survives noisy OCR and focused retries',async()=>{
+ const {chapterLanguage,prepareBank}=await import('../server/bank.js');
+ const noisy=[{page:2,text:'पानी कहाँ है'}];
+ const lang=chapterLanguage([...pages,...noisy]);
+ assert.equal(lang,'en');
+ assert.equal(chapterLanguage(noisy),'hi');
+ assert.equal(chapterLanguage([{text:'ನೀರು ಎಲ್ಲಿದೆ'}]),'kn');
+ let n=0;
+ const bank=await prepareBank(indexChapter(noisy),noisy,()=>{},async(_,input,schema,name)=>{
+  assert.equal(name,'question_bank');
+  assert.deepEqual(schema.properties.questions.items.properties.language.enum,['en']);
+  n++;
+  return {questions:[{...q,language:'hi',prompt:'पानी कहाँ है?',page:2,excerpt:noisy[0].text}]};
+ },lang);
+ assert.equal(n,2);
+ assert.deepEqual(bank,[]);
+});
+test('English labels cannot hide Hindi answer options',async()=>{
+ assert.deepEqual(await makeBank(indexChapter(pages),pages,async(_,input,schema,name)=>{
+  assert.equal(name,'question_bank');
+  return {questions:[{...q,options:['पानी',...q.options.slice(1)]}]};
+ }),[]);
+});
