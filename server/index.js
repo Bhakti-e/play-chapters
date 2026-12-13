@@ -46,11 +46,11 @@ app.post('/api/study/status',(req,res)=>{
 async function prepare(buffer,report){
  generating++;
  try{
-  const pages=await readChapter(buffer);
+  const pages=await readChapter(buffer,report);
   report('Finding relevant passages');
   const index=indexChapter(pages);
   const passages=await index.select(process.env.RETRIEVER==='e5'?rerank:null);
-  const safe=(await prepareBank(index,passages,report,undefined,chapterLanguage(pages))).map(q=>({...freshQuestion(q),id:randomUUID()}));
+  const safe=(await prepareBank(index,passages,report,undefined,chapterLanguage(pages),pages)).map(q=>({...freshQuestion(q),id:randomUUID()}));
   if(!safe.length)throw Object.assign(new Error('Text extracted, but no question passed the source and answer checks. Try a clearer page with complete sentences.'),{status:422});
   return {session:store.create(safe),word:Boolean(pages[0].word),count:safe.length,pages:pages.length,ocrPages:pages.filter(p=>p.ocr).length,languages:[...new Set(safe.map(q=>q.language))]};
  }finally{generating--;}

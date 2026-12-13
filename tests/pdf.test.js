@@ -25,3 +25,31 @@ test('patched PDF parser extracts a text chapter',async()=>{
  const task=getDocument({data:new Uint8Array(pdfBuffer(text)),isEvalSupported:false,useSystemFonts:true});const doc=await task.promise;
  try{assert.equal(doc.numPages,1);const page=await doc.getPage(1);const content=await page.getTextContent();assert.equal(content.items.map(i=>i.str).join(' '),text);}finally{await task.destroy();}
 });
+
+import {linearQuestions,studyGuide} from '../server/subjects.js';
+import {prepareBank,freshQuestion} from '../server/bank.js';
+import {indexChapter} from '../server/retrieve.js';
+import {SessionStore} from '../server/sessions.js';
+test('math PDF gives a verified root and the shuffled key controls rewards',async()=>{
+ const pages=await readChapter(pdfBuffer('Solve: 3x + 7 = 22'));
+ const [question]=await prepareBank(indexChapter(pages),pages,()=>{},()=>assert.fail('should use substitution'));
+ assert.equal(question.expected,'5');
+ for(const choice of ['6','5']){
+  const q=freshQuestion(question),store=new SessionStore(),s=store.create([q]),{attempt}=store.next(s);
+  store.start(s,attempt);
+  const {a}=store.claim(s,attempt);
+  assert.equal(!!store.finish(a,q.options.indexOf(choice)===a.q.correctIndex).reward,choice==='5');
+ }
+});
+test('avoid solving fragments, uncertain scans, fractional and invalid equations',()=>{
+ for(const text of ['0x + 1 = 1','2x + 1 = 8','if 2x + 1 = 7 then','2x + 1 = 7.5','x² + 2x + 1 = 9']){
+  assert.deepEqual(linearQuestions([{text}],'en'),[]);
+ }
+ assert.deepEqual(linearQuestions([{text:'2x + 1 = 7',ocr:true}],'en'),[]);
+ assert.equal(linearQuestions([{text:'−2x − 1 = 7'}],'en')[0].expected,'-4');
+});
+test('instructions adapt across subjects without excluding unfamiliar books',()=>{
+ for(const [text,guide] of [['A cell divides','Science:'],['Monsoon rainfall','Geography:'],['A treaty in 1919','History:'],['A Python loop','Computing:'],['A poem','self-contained']]){
+  assert.ok(studyGuide([{text}]).includes(guide));
+ }
+});

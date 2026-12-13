@@ -8,7 +8,7 @@ import {tmpdir} from 'node:os';
 const require=createRequire(import.meta.url);
 const fail=message=>Object.assign(new Error(message),{status:422});
 const readable=text=>/[\p{L}\p{N}]/u.test(text);
-export async function readChapter(buf){
+export async function readChapter(buf,report=()=>{}){
  if(buf[0]===80&&buf[1]===75||buf.subarray(0,8).toString('hex')==='d0cf11e0a1b11ae1')return (await import('./word.js')).wordPages(buf);
  if(!buf.length)throw fail('The selected file is empty. Choose a saved copy with study content.');
  const pages=[];let worker,folder,task,scans=0;
@@ -37,8 +37,9 @@ export async function readChapter(buf){
    const doc=await task.promise;
    if(doc.numPages>80)throw fail('Please split the document into chapters of up to 80 pages.');
    for(let page=1;page<=doc.numPages;page++){
+    report('Reading page '+page+' of '+doc.numPages);
     const p=await doc.getPage(page);
-    const text=(await p.getTextContent()).items.map(x=>x.str||'').join(' ').trim();
+    const text=(await p.getTextContent()).items.map(x=>(x.str||'')+(x.hasEOL?'\n':'')).join('').trim();
     // A scanned page can have just a selectable page number or header.
     const hasScan=text.length<40&&(await p.getOperatorList()).fnArray.some(
      op=>op===OPS.paintImageXObject||op===OPS.paintInlineImageXObject);
@@ -49,6 +50,7 @@ export async function readChapter(buf){
      const viewport=p.getViewport({scale:Math.min(3,2400/Math.max(v.width,v.height))});
      const canvas=createCanvas(Math.ceil(viewport.width),Math.ceil(viewport.height));
      await p.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+     report('Recognising text on page '+page+' of '+doc.numPages);
      await scan(canvas.toBuffer('image/png'),page);
      if(before===pages.length&&/\p{L}/u.test(text))pages.push({page,text,ocr:false});
     }else pages.push({page,text,ocr:false});
