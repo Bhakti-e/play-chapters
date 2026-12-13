@@ -1,0 +1,10 @@
+import {fileURLToPath} from 'node:url';
+import {existsSync} from 'node:fs';
+const path=name=>fileURLToPath(new URL('../'+name,import.meta.url));
+process.env.AI_PROVIDER='ollama';
+process.env.AI_MODEL ||= 'qwen2.5:7b';
+process.env.RETRIEVER ||= existsSync(path('training/models/e5/model.safetensors'))?'e5':'bm25';
+process.env.WEBSITE_DIR=path('dist');
+process.env.HOST='127.0.0.1';
+console.log('Local OCR: eng, hin, kan | Retrieval:',process.env.RETRIEVER);
+await import('../server/index.js');

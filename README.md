@@ -6,23 +6,14 @@ Missi Game: upload a chapter and explore a first-person survival world where ver
 
 ## Start locally
 
-Requires Node 22.13+, Ollama, and the `qwen2.5:7b` model.
+**[AI developer setup and model sources](docs/AI-HANDOFF.md)** · [Experiment results](docs/EXPERIMENTS.md)
 
-```sh
-npm ci
-# Copy .env.example to .env using your file manager or shell.
-ollama pull qwen2.5:7b
-npm run server
-# In another terminal:
-npm run dev
-```
-
-Open the Vite HTTP address, not index.html through file://. With no AI backend, world inspection works but study rewards stay locked.
+Install Node 22.13+ and Ollama. Run `npm ci`, `ollama pull qwen2.5:7b`, then `npm start`. Open http://127.0.0.1:8787. This serves the game and API together with local OCR and keyword retrieval. Follow the AI guide to add multilingual E5 reranking. Do not open index.html directly.
 
 ## Current behavior
 
 - Procedural 3D first-person world, shelters, river, snow, zombies, desktop and mobile control code.
-- Text PDF extraction; source evidence validation and independent model review.
+- Native and scanned PDFs, PNG/JPEG OCR, per-upload BM25 retrieval, optional E5 reranking and a second review of cited passages.
 - MCQ grading and reviewed typed/spoken transcripts; server-controlled timers and duplicate-reward prevention.
 - Correct answers grant supplies. Wrong answers grant none. Uncertain grading permits retry.
 - New: visible elapsed time during question preparation; full enemy/location/input reset on a new expedition.
@@ -40,7 +31,7 @@ To embed in AVIGHNA, build and copy the contents of dist into `games/missi-game/
 
 The previous local integration check on a short English photosynthesis PDF generated two questions, accepted a correct answer, rejected a wrong answer and prevented a duplicate reward. Generation took about 127 seconds on CPU. That is not a general accuracy benchmark.
 
-The microphone itself, Hindi/Kannada grading, scanned PDFs, math correctness and public hosting are not fully verified. Local Ollama mode currently supports text PDFs only (10,000 characters maximum); image/scanned-PDF OCR is unfinished. Spoken answers use browser speech recognition, not a custom speech model. No 100% accuracy claim.
+The microphone itself, Hindi/Kannada grading, scanned PDFs, math correctness and public hosting are not fully verified. OCR supports printed pages; recognition errors are possible, and only a selection of passages is used. Spoken answers use browser speech recognition, not a custom speech model. No 100% accuracy claim.
 
 Run `npm run build:standalone` for a single-file world preview (study AI still needs HTTP).
 

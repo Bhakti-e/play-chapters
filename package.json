@@ -8,12 +8,19 @@
     "server": "node --env-file-if-exists=.env server/index.js",
     "build": "vite build",
     "test": "node --test tests/*.test.js",
-    "build:standalone": "node scripts/build-standalone.mjs"
+    "build:standalone": "node scripts/build-standalone.mjs",
+    "start": "npm run build && node --env-file-if-exists=.env scripts/start-local.js",
+    "check:e5": "node scripts/check-e5.js"
   },
   "dependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/hin": "1.0.0",
+    "@tesseract.js-data/kan": "1.0.0",
     "express": "^5.1.0",
     "multer": "^2.0.2",
     "pdfjs-dist": "^6.2.108",
+    "tesseract.js": "^6.0.1",
     "three": "^0.180.0"
   },
   "devDependencies": {

@@ -6,7 +6,7 @@ export const remaining=(deadline,now=Date.now())=>Math.max(0,Math.ceil((deadline
 export function sourceValid(q,pages){
  if(!q||!['en','hi','kn'].includes(q.language)||!Number.isInteger(q.difficulty)||q.difficulty<5||q.difficulty>10)return false;
  if(!['mcq','written','spoken'].includes(q.kind)||typeof q.prompt!=='string'||!q.prompt.trim()||q.prompt.length>1500||!q.expected||typeof q.excerpt!=='string'||q.excerpt.length<20)return false;
- const p=pages.find(p=>p.page===q.page);if(!p||!normalise(p.text).includes(normalise(q.excerpt)))return false;
+ const quote=normalise(q.excerpt);if(quote.length<20||!pages.some(p=>p.page===q.page&&normalise(p.text).includes(quote)))return false;
  if(q.kind==='mcq'&&(!Array.isArray(q.options)||q.options.length!==4||q.options.some(x=>typeof x!=='string'||!x.trim())||new Set(q.options.map(normalise)).size!==4||!Number.isInteger(q.correctIndex)||q.correctIndex<0||q.correctIndex>3))return false;
  return true;
 }
