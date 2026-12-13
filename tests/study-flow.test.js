@@ -34,3 +34,20 @@ test('malformed Word and non-document inputs stop before generation',async()=>{
  await assert.rejects(readChapter(Buffer.from('PKbad')),/Word/);
  await assert.rejects(readChapter(Buffer.from('not a file')),/Choose/);
 });
+
+test('focused retry uses real page evidence and still requires a blind match',async()=>{
+ const {prepareBank}=await import('../server/bank.js');
+ for(const choice of [1,3]){
+  let attempts=0;
+  const result=await prepareBank(indexChapter(pages),pages,()=>{},async(_,input,schema,name)=>{
+   if(name==='question_bank')return {questions:++attempts===1?[]:[{...q,page:23,excerpt:'invalid citation'}]};
+   const [item]=JSON.parse(input).questions;
+   assert.equal(item.page,1);
+   assert.equal(item.excerpt,pages[0].text);
+   assert.ok(!('expected' in item)&&!('correctIndex' in item));
+   return {checks:[{index:0,choice,supported:true,unambiguous:true,withinMinute:true,languageCorrect:true}]};
+  });
+  assert.equal(attempts,2);
+  assert.equal(result.length,choice===1?1:0);
+ }
+});

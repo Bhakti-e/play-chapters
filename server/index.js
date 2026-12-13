@@ -1,5 +1,5 @@
 import {rerank} from './semantic.js';
-import {makeBank,freshQuestion} from './bank.js';
+import {prepareBank,freshQuestion} from './bank.js';
 import {gradeAnswer} from './verification.js';
 import express from 'express';import multer from 'multer';import {randomUUID} from 'node:crypto';import {readChapter} from './read.js';import {indexChapter} from './retrieve.js';
 import {scriptMatches} from '../src/rules.js';import {SessionStore} from './sessions.js';import {configured} from './ai.js';
@@ -21,14 +21,40 @@ app.post('/api/study',upload.single('document'),async(req,res,next)=>{try{
  if(!configured())return res.status(503).json({error:'The study AI is not connected yet. No generic questions will be substituted.'});
  if(req.body.consent!=='yes')return res.status(400).json({error:'Confirm document processing before uploading.'});
  if(!req.file)return res.status(400).json({error:'Choose a PDF, image or Word document.'});if(generating>=2)return res.status(429).json({error:'Document processing is busy. Please try again shortly.'});
- generating++;let pages=[];try{
- pages=await readChapter(req.file.buffer);
- const index=indexChapter(pages),passages=await index.select(process.env.RETRIEVER==='e5'?rerank:null);
- const safe=(await makeBank(index,passages)).map(q=>({...freshQuestion(q),id:randomUUID()}));
- if(!safe.length)throw Object.assign(new Error('Upload succeeded, but no question could be verified from the text. Try adding a few related facts or a clearer page.'),{status:422});
- const session=store.create(safe);res.json({session,word:Boolean(pages[0].word),count:safe.length,pages:pages.length,ocrPages:pages.filter(p=>p.ocr).length,languages:[...new Set(safe.map(q=>q.language))]});
- }finally{generating--;}
+ const buffer=req.file.buffer;
+ if(req.body.background!=='yes')return res.json(await prepare(buffer,()=>{}));
+ const id=randomUUID(), job={stage:'Reading your document'};
+ jobs.set(id,job);
+ res.status(202).json({job:id,stage:job.stage});
+ prepare(buffer,stage=>{job.stage=stage;})
+  .then(result=>{job.result=result;})
+  .catch(err=>{
+   job.status=err.status||500;
+   job.error=err.status?err.message:'Could not process this document. Try a shorter section or export it as a text PDF.';
+   console.warn('Preparation failed:',job.stage,job.status);
+  })
+  .finally(()=>setTimeout(()=>jobs.delete(id),15*60*1000).unref());
  }catch(e){next(e);}});
+const jobs=new Map();
+app.post('/api/study/status',(req,res)=>{
+ const job=jobs.get(req.body?.job);
+ if(!job)return res.status(404).json({error:'Preparation expired. Please upload the chapter again.'});
+ if(job.error)return res.status(job.status).json({error:job.error});
+ if(job.result)return res.json(job.result);
+ res.status(202).json({stage:job.stage});
+});
+async function prepare(buffer,report){
+ generating++;
+ try{
+  const pages=await readChapter(buffer);
+  report('Finding relevant passages');
+  const index=indexChapter(pages);
+  const passages=await index.select(process.env.RETRIEVER==='e5'?rerank:null);
+  const safe=(await prepareBank(index,passages,report)).map(q=>({...freshQuestion(q),id:randomUUID()}));
+  if(!safe.length)throw Object.assign(new Error('Text extracted, but no question passed the source and answer checks. Try a clearer page with complete sentences.'),{status:422});
+  return {session:store.create(safe),word:Boolean(pages[0].word),count:safe.length,pages:pages.length,ocrPages:pages.filter(p=>p.ocr).length,languages:[...new Set(safe.map(q=>q.language))]};
+ }finally{generating--;}
+}
 app.post('/api/challenge',(req,res,next)=>{try{res.json(store.next(req.body.session)||{complete:true});}catch(e){next(e);}});
 app.post('/api/abandon',(req,res,next)=>{try{const a=store.active(req.body.session,req.body.attempt);if(a.busy)return res.status(409).json({error:'Answer is still being checked.'});a.done=true;res.json({status:'abandoned'});}catch(e){next(e);}});
 app.post('/api/start',(req,res,next)=>{try{res.json({deadline:store.start(req.body.session,req.body.attempt),serverNow:Date.now()});}catch(e){next(e);}});
