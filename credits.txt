@@ -1,0 +1,1 @@
+Play Chapters — AVIGHNA. Sentence and word selection models trained on SQuAD v1.1 by Rajpurkar et al., https://rajpurkar.github.io/SQuAD-explorer/ (CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/). Derived ranker weights available under CC BY-SA 4.0. OCR: Tesseract.js and tessdata; PDF.js (Apache-2.0); Three.js and fflate (MIT).
