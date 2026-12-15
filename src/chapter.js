@@ -2,18 +2,26 @@ import {words,termFeatures,sentenceFeatures,score} from './features.js';
 import weights from './rankers.json' with {type:'json'};
 import {linearQuestions} from '../server/subjects.js';
 const stop=new Set('about above after again along also another around because before being below between both called could does during each every first from have having into just more most much must other should some such than that their them then there these they this those through under very were what when where which while will with would your chapter page using from according contains'.split(' '));
-function language(s){
- const totals=['en','hi','kn'].map((l,i)=>[l,(s.match([/[a-z]/gi,/[\u0900-\u097f]/g,/[\u0c80-\u0cff]/g][i])||[]).length]);
- return totals.sort((a,b)=>b[1]-a[1])[0][0];
+const foreign={en:/[\u0900-\u0963\u0966-\u097f\u0c80-\u0cff]/u,hi:/[a-z\u0c80-\u0cff]/i,kn:/[a-z\u0900-\u0963\u0966-\u097f]/i};
+export function language(s){
+ const counts={en:0,hi:0,kn:0};
+ for(const c of s){
+  if(!/\p{L}/u.test(c))continue;
+  if(/[a-z]/i.test(c))counts.en++;
+  else if(/\p{Script=Devanagari}/u.test(c))counts.hi++;
+  else if(/\p{Script=Kannada}/u.test(c))counts.kn++;
+ }
+ return Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];
 }
 export function bank(pages){
- const lang=language(pages.map(p=>p.text).join(' '));
+ const native=pages.filter(p=>!p.ocr).map(p=>p.text).join(' ');
+ const lang=language(native.match(/\p{L}/gu)?.length>=80?native:pages.map(p=>p.text).join(' '));
  const result=linearQuestions(pages,lang),pool=new Map(),items=[],seen=new Set();
  for(const p of pages){
   let i=0;
   for(const line of p.text.split(/(?<=[.!?।])\s+|\n{2,}/u)){
    const s=line.trim().replace(/\s+/g,' ');
-   if(s.length<14||s.length>340||language(s)!==lang||/[?]$/.test(s)||/\b(?:figure|diagram|illustration|copyright|www)\b/i.test(s))continue;
+   if(s.length<14||s.length>340||foreign[lang].test(s)||language(s)!==lang||/[?]$/.test(s)||/\b(?:figure|diagram|illustration|copyright|www)\b/i.test(s))continue;
    const ts=words(s);if(ts.length<4)continue;
    const terms=[];
    ts.forEach((t,j)=>{

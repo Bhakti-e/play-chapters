@@ -1,9 +1,9 @@
-import {bank} from './chapter.js';
+import {bank,language} from './chapter.js';
 import {publicQuestion,rewardFor,normalise} from './rules.js';
 let game;
 async function read(file,report){
  const pages=[];
- let worker,doc,task;
+ let worker,doc,task,locked=false;
  async function scan(image,page){
   report('Reading printed text on page '+page);
   if(!worker){
@@ -11,7 +11,17 @@ async function read(file,report){
    const base=new URL('./ocr/',location.href).href;
    worker=await createWorker(['eng','hin','kan'],1,{workerPath:base+'worker.min.js',corePath:base,langPath:base,workerBlobURL:false});
   }
-  const {data}=await worker.recognize(image);
+  let {data}=await worker.recognize(image);
+  // Use multilingual recognition for detection, then read in just that script.
+  if(!locked&&data.confidence>=55&&(data.text.match(/\p{L}/gu)||[]).length>=40){
+   const code=language(data.text);
+   await worker.reinitialize({en:'eng',hi:'hin',kn:'kan'}[code]);
+   locked=true;
+   if(code==='en'&&/[\u0900-\u097f\u0c80-\u0cff]/u.test(data.text)){
+    const retry=await worker.recognize(image);
+    if(retry.data.confidence>=55)data=retry.data;
+   }
+  }
   if(data.confidence>=55&&data.text.trim())pages.push({text:data.text,page,ocr:true});
  }
  try{
