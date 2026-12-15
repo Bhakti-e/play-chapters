@@ -1,5 +1,7 @@
 # Play Chapters
 
+[Play now](https://bhakti-e.github.io/play-chapters/) · [Graphics contributors: start here](CONTRIBUTING.md#graphics-only) · [Browser edition and limitations](docs/browser-mode.md)
+
 Missi Game: upload a chapter and explore a first-person survival world where verified answers earn supplies. Community development project, **not a finished public service**.
 
 [Team and roles](TEAM.md) · [How to contribute](CONTRIBUTING.md) · [Contributor activity](https://github.com/Bhakti-e/play-chapters/graphs/contributors) · [Dataset research](docs/DATASETS.md) · [Measured experiments](docs/EXPERIMENTS.md)

@@ -1,5 +1,17 @@
 # Work on Play Chapters
 
+## Graphics only
+
+Work on a branch from main. Use the existing Three.js and CSS tools before adding dependencies.
+
+- UI: edit colors, typography, textures and spacing in src/style.css. Keep controls accessible and touch targets usable.
+- 3D: src/world.js mixes art and logic. Limit edits to materials, lighting and decorative meshes. Preserve collisions, scale, note locations, interactions, camera behavior and hit detection.
+- Leave the quiz, scoring, timers, rewards, training and server code unchanged. Do not edit generated gh-pages files.
+
+Preview the live edition locally: run npm ci, then node scripts/pages.mjs and npx vite preview. Open the printed URL. Check desktop and mobile, inspect the first note, and confirm the timer and controls remain visible. Submit before/after screenshots and asset credits in a pull request.
+
+## General workflow
+
 1. Open an issue describing the change and claim a task to avoid duplicate work.
 2. Fork the repo, or create a feature branch if you are an invited collaborator.
 3. Run `npm ci`, `npm test`, and `npm run build`. Use Node 22+.
